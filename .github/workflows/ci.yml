@@ -1,0 +1,21 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  python:
+    name: Pure-stdlib exact rational Nullstellensatz verifier
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run standalone N!=10 and 3D line-all-even self-test verifiers
+        run: |
+          python verifiers/verify_n10_impossibility.py
+          python verifiers/verify_lae.py --selftest

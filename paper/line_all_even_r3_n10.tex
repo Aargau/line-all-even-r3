@@ -1,0 +1,162 @@
+\pdfoutput=1
+\documentclass[11pt]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{xurl}
+\usepackage{hyperref}
+\usepackage{microtype}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Proj}{\mathbb{P}}
+\newcommand{\dir}{\operatorname{dir}}
+
+\title[Non-Planar Line-All-Even Sets in \texorpdfstring{$\R^3$}{R3} Have Size at Least \texorpdfstring{$12$}{12}]{Non-Planar Line-All-Even Sets in \texorpdfstring{$\R^3$}{R3} Have Size at Least \texorpdfstring{$12$}{12}}
+
+\author{Justin Bronder}
+\address{Corabo Inc., San Jose, CA, USA}
+\email{justin@bronder.dev}
+\thanks{ORCID: \href{https://orcid.org/0009-0006-0452-8314}{0009-0006-0452-8314}.}
+\date{December 9, 2026}
+\subjclass[2020]{52C10, 52C30, 05B30, 68W30}
+\keywords{Line-all-even sets, Sylvester--Gallai configurations, allowable sequences, Hilbert Nullstellensatz certificates}
+
+\begin{document}
+
+\begin{abstract}
+A finite point set $S \subset \R^d$ is \emph{line-all-even} if for every direction $\ell \in \Proj(\R^d)$, partitioning $S$ by lines parallel to $\ell$ produces an even number $n_S(\ell)$ of nonempty parallel lines. Kalmanovich and Nivasch (\texttt{arXiv:2612.11566v1}) constructed a $40$-point non-planar line-all-even set in $\R^3$, noted from their earlier lower bound $n_S(\ell) \ge 8$ (\texttt{arXiv:2610.38864v1}, Theorem~8.1) that the minimum cardinality $N_{\min}$ of a non-planar line-all-even set in $\R^3$ is an even integer satisfying $10 \le N_{\min} \le 40$, and posed determining $N_{\min}$ as Open Problem~1.
+
+Conditional on Theorem~8.1 of \texttt{arXiv:2610.38864v1}, we prove that no non-planar line-all-even set of size $10$ exists in $\R^3$, tightening the range to $12 \le N_{\min} \le 40$. Projecting along a forced collinear triple $\ell_0$ yields an $8$-point planar configuration whose sweep must satisfy exact $1$- and $2$-point radial capacity dichotomies and a $3$D-symmetric parallelogram twin filter on an $8$-element allowable-sequence DAG. This reduces all $\binom{10}{2} = 45$-pair incidence candidates to two analytically refuted star partitions, two rational-branching subcases, and $113$ algebraic signatures, each refuted over $\C$ by an explicit rational Hilbert Nullstellensatz identity $1 = \sum_k c_k f_k$ verified by a zero-dependency Python standard-library checker.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Statement of Result}
+\label{sec:intro}
+
+For a finite set $S \subset \R^d$ and a projective direction $\ell \in \Proj(\R^d)$, let $n_S(\ell)$ denote the number of lines parallel to $\ell$ that intersect $S$. Following Kalmanovich and Nivasch~\cite{KN26a,KN26b}, $S$ is \emph{line-all-even} if $n_S(\ell)$ is even for every $\ell \in \Proj(\R^d)$ (taking $|S|$ even so generic directions with $n_S(\ell) = |S|$ are even). In $\R^2$, planar all-even sets of size $2m$ exist for every $m \ge 4$ (and at least $8$ points are required). In $\R^3$, Kalmanovich and Nivasch proved two foundational bounds:
+\begin{itemize}[leftmargin=*,nosep]
+  \item \textbf{Directional lower bound (\cite[Theorem~8.1]{KN26a}):} Every finite non-planar line-all-even set $S \subset \R^3$ satisfies $n_S(\ell) \ge 8$ for all $\ell \in \Proj(\R^3)$ (and hence $|S| \ge 10$).
+  \item \textbf{Existence and $d$-dimensional lifting (\cite[Theorem~1]{KN26b}):} There exists a $40$-point non-planar line-all-even set in $\R^3$ (leading to $8 \cdot 5^{d-2}$-point sets spanning $\R^d$ for all $d \ge 2$).
+\end{itemize}
+In~\cite[Section~5, Problem~1]{KN26b}, Kalmanovich and Nivasch asked for the smallest cardinality $N_{\min}$ of a non-planar line-all-even set in $\R^3$, where $10 \le N_{\min} \le 40$ is an even integer (note that any improvement $N_3 < 40$ in $\R^3$ would immediately improve their general bound $8 \cdot 5^{d-2}$ to $N_3 \cdot 5^{d-3}$ for all $d \ge 3$).
+
+\begin{theorem}[Elimination of $N = 10$]\label{thm:n10}
+Conditional on~\cite[Theorem~8.1]{KN26a} ($n_S(\ell) \ge 8$ for every non-planar line-all-even $S \subset \R^3$ and every $\ell \in \Proj(\R^3)$), there is no finite non-planar line-all-even set $S \subset \R^3$ of cardinality $|S| = 10$. Consequently, combined with~\cite[Theorem~1]{KN26b},
+\[
+  12 \le N_{\min} \le 40.
+\]
+\end{theorem}
+
+\begin{remark}[Scope of conditionality and upstream audit]\label{rem:upstream}
+We state the hypothesis~\cite[Theorem~8.1]{KN26a} explicitly because~\cite{KN26a} is a recent preprint. As a standalone consistency check, we independently verified the algebraic and allowable-sequence components of~\cite[Sections~7--8 and Appendix~A]{KN26a}, reproducing its $57$ six-element allowable sequences ($5$ symmetry orbits of sizes $1, 2, 12, 14, 28$), the lex Gr\"obner basis $[x - z^2 + z,\; y - z,\; z^3 - 2z^2 - z + 1]$ of Lemma~A.4, and the $\Q(2\cos(2\pi/7))$ kernel and signed chord ratios of Section~8.1.
+\end{remark}
+
+\section{Proof of Theorem~\ref{thm:n10}}
+\label{sec:proof}
+
+Suppose for contradiction that $S \subset \R^3$ is non-planar, line-all-even, and has $|S| = 10$.
+
+\subsection*{Step 1: Deficiency-\texorpdfstring{$2$}{2} partition and forced collinear triple}
+By~\cite[Theorem~8.1]{KN26a}, $n_S(\ell) \ge 8$ on every secant direction $\ell$ determined by pairs of $S$. Since $|S| = 10$, $n_S(\ell)$ is even, and $n_S(\ell) < 10$ on every secant direction, we have $n_S(\ell) = 8$ on every secant direction. The only partitions of $10$ into $8$ positive integers are:
+\begin{itemize}[leftmargin=*,nosep]
+  \item \textbf{Type T:} $(3, 1^7)$---one collinear triple, consuming $\binom{3}{2} = 3$ point pairs; and
+  \item \textbf{Type P:} $(2, 2, 1^6)$---two disjoint parallel $2$-point segments, consuming $2$ point pairs.
+\end{itemize}
+Writing $T$ and $P_{\mathrm{type}}$ for the numbers of Type~T and Type~P secant directions, every unordered pair of $S$ determines a unique secant direction, so $3T + 2P_{\mathrm{type}} = \binom{10}{2} = 45$. Thus $T$ is odd; in particular $T \ge 1$. Fix a Type~T direction $\ell_0$.
+
+\subsection*{Step 2: Projection along \texorpdfstring{$\ell_0$}{l0} and vertical-plane dichotomies}
+Project $S$ orthogonally along $\ell_0$ onto $\Pi := \ell_0^\perp \cong \R^2$, obtaining $P := \pi_{\ell_0}(S) = \{p_1, \dots, p_8\} \subset \R^2$. Non-planarity of $S$ implies $P$ is non-collinear. The fiber $L_1 := S \cap \pi_{\ell_0}^{-1}(p_1)$ has three points at heights $z_1 < z_2 < z_3$, while $L_2, \dots, L_8$ are singletons at heights $w_2, \dots, w_8$.
+\begin{enumerate}[label=(\alph*),leftmargin=*]
+  \item \emph{No singly-determined direction in $P$ (\cite[\S8]{KN26a}):} If $u \in D(P)$ were determined by a single pair $p_i p_j$, joining the highest point of $L_i$ to the lowest point of $L_j$ (along an orientation of $u$) would produce an isolated $3$D secant direction with $n_S = 9$, impossible.
+  \item \emph{Rule for $d_r = 1$:} If a line $M \subset \Pi$ through $p_1$ satisfies $P \cap M = \{p_1, p_j\}$, then $L_1 \times L_j$ determines $3$ distinct $3$D directions projecting to $u = \dir(M)$, none containing a third point of $S$. Hence all three are Type~P and require $3$ distinct matching parallel segments in $P \setminus \{p_1, p_j\}$, so direction $u$ is determined by at least $1 + 3 = 4$ pairs of $P$.
+  \item \emph{Exact dichotomy for $d_r = 2$:} Suppose $P \cap M = \{p_1, p_a, p_b\}$. Normalize $\pi_{\ell_0}^{-1}(M) \cong \R^2$ affinely so $L_1 = \{(0,0), (0,z_2), (0,1)\}$ ($0 < z_2 < 1$), $L_a = (1, w_a)$, and $L_b = (x_b, w_b)$ ($x_b \notin \{0, 1\}$). Among the $7$ non-vertical pairs, slopes are $s_t = w_a - z_t$, $t_u = (w_b - z_u)/x_b$, and $s_{ab} = (w_b - w_a)/(x_b - 1)$, with $s_{ab} = s_t \iff s_{ab} = t_t$, so at most one $3$D triple occurs:
+  \begin{itemize}[leftmargin=*,nosep]
+    \item If $0$ triples occur, $s_{ab}$ is unmatched, and $\{s_1, s_2, s_3\} = \{t_1, t_2, t_3\}$ with $x_b \ne 1$ would force $x_b = -1, z_2 = \frac{1}{2}, w_a + w_b = 1$ (making $(0, \frac{1}{2}), L_a, L_b$ collinear, contradiction), leaving at least $3$ unmatched slopes.
+    \item If $1$ triple occurs through $(0, z_m)$, then $w_b = z_m + x_b(w_a - z_m)$ and $s_k \ne t_k$ for $k \ne m$. Matching all $4$ residual slopes ($s_i = t_j$ and $s_j = t_i$) forces $x_b^2 = 1 \implies x_b = -1$, $m = 2$, $z_2 = \frac{1}{2}$, and $w_a + w_b = 1$, i.e., \emph{exact $3$D central symmetry} of $\pi_{\ell_0}^{-1}(M)$ about $(p_1, z_2)$; otherwise at least $2$ slopes remain unmatched.
+    \item \emph{$2$D-antipodal capacity corollary:} If $x_b = -1$ ($p_a + p_b = 2p_1$ in $\Pi$) and $\pi_{\ell_0}^{-1}(M)$ is not $3$D-centrally-symmetric, then even a single residual match $s_i = t_j$ under $1$ triple forces $z_i + z_j = 2z_m$ (full $3$D symmetry), so at least $3$ slopes are unmatched in both subcases. Thus whenever $u = \dir(M)$ has at most $2$ pairs of $P$ outside $M$, $2$D symmetry $p_a + p_b = 2p_1$ implies full $3$D central symmetry. Moreover, whenever $u$ has $\le 4$ pairs in $P$ ($\le 1$ external pair), $\pi_{\ell_0}^{-1}(M)$ \emph{must} be $3$D-centrally-symmetric, forcing $p_1$ to lie strictly between $p_a$ and $p_b$ on $M$.
+  \end{itemize}
+\end{enumerate}
+
+\subsection*{Step 3: Exhaustive \texorpdfstring{$8$}{8}-element allowable-sequence DAG}
+Sweeping a generic direction $\theta$ through a half-period generates an $8$-element allowable sequence from $(0,1,\dots,7)$ to $(7,6,\dots,0)$ (with $p_1 \in \{0,1,2,3\}$ by orientation reversal). Every move reverses disjoint contiguous blocks of sizes $k \ge 2$ obeying $\sum \binom{k}{2} \ge 2$, $\sum \binom{k}{2} \ge 4$ when $p_1$ lies in a $2$-block, and $\sum \binom{k}{2} \ge 5$ when $p_1$ lies in a $3$-block at a non-middle position. Exhaustive DAG traversal reduces the $14$ non-collinear partitions of $7 = \sum d_r$ around $p_1$ to $5$:
+\[
+  (4, 3), \qquad (3, 2, 2), \qquad (2, 2, 1, 1, 1), \qquad (2, 2, 2, 1), \qquad (3, 2, 1, 1).
+\]
+
+\subsection*{Step 4: Elimination of \texorpdfstring{$(4, 3)$}{(4, 3)}}
+Normalize $p_1 = (0,0)$, $M_1 \setminus \{p_1\} = \{(a_i, 0)\}_{i=1}^4$, $M_2 \setminus \{p_1\} = \{(0, b_j)\}_{j=1}^3$ ($a_i, b_j \ne 0$). Attaining the extremal cross-slope magnitudes $\max|b_j|/\min|a_i|$ and $\min|b_j|/\max|a_i|$ at least twice per attained sign forces both $\pm\max|b_j|$ and $\pm\min|b_j|$ into $\{b_1, b_2, b_3\}$, impossible for $3$ distinct nonzero reals.
+
+\subsection*{Step 5: Elimination of \texorpdfstring{$(3, 2, 2)$}{(3, 2, 2)}}
+Normalize $p_1 = (0,0)$, $M_1 = \{y = 0\}$ ($3$ nonzero points), $M_2 = \{x = 0\}$ ($2$ nonzero points), and $M_3 = \{y = x\}$ ($2$ nonzero points). Because external pairs parallel to $M_2$ (resp.\ $M_3$) join $M_1 \setminus \{p_1\}$ to $M_3 \setminus \{p_1\}$ (resp.\ $M_2 \setminus \{p_1\}$), each short line has external capacity $\le 2$, so $2$D antipodality coincides with $3$D central symmetry about $(p_1, z_2)$:
+\begin{itemize}[leftmargin=*,nosep]
+  \item \emph{Subcase A (both $M_2, M_3$ symmetric):} Shear $(x,y,z) \mapsto (x,y,z - \alpha x - \beta y)$ fixing $L_1 = \{0\}\times\{0\}\times\{-1,0,1\}$ so $M_2 \setminus L_1 = \{(0,\pm 1,0)\}$ and $M_3 \setminus L_1 = \{(\pm v,\pm v,0)\}$ ($v > 0$), while $M_1 \setminus L_1 = \{(t_i, 0, h_i)\}_{i=1}^3$ ($t_1 < t_2 < t_3$ nonzero). All directions within $M_2$, $M_3$, and $M_2 \times M_3$ are already saturated at $n_S = 8$, so the $12$ cross-pairs $(M_1 \setminus L_1) \times (M_2 \cup M_3)$ (all having $\Delta y \ne 0$) must pair among themselves into $6$ equal-slope $3$D pairs. Projecting to $\Delta x/\Delta y$ requires every element of $D \uplus (1 + D/v)$ ($D := \{\pm t_1, \pm t_2, \pm t_3\}$) to have even multiplicity, forcing the odd-multiplicity support $O \subseteq D$ to satisfy $O = 1 + O/v$. Since $|t_1|, |t_2|, |t_3|$ cannot pair off $3$ nonzero numbers, $|O| \ge 2$, contradicting that the strictly increasing map $x \mapsto 1 + x/v$ ($v > 0$) fixes at most one real number.
+  \item \emph{Subcases B and C (one or neither short line symmetric):} External matching forces $(-1,0),(1,0) \in M_1$ in Subcase~B and $\{v_1, v_2, -1, -u_2\} \subseteq M_1$ (forcing coordinate overlap since $|M_1 \setminus \{p_1\}| = 3$) in Subcase~C; exact rational polynomial branching in \nolinkurl{verify_n10_impossibility.py} refutes all branches.
+\end{itemize}
+
+\subsection*{Step 6: \texorpdfstring{$3$}{3}D-symmetric parallelogram twin filter \texorpdfstring{\textrm{(S1)+(S2)}}{(S1)+(S2)}}
+Every $d_r = 2$ move with $\le 4$ pairs forces a $3$D-centrally-symmetric pair $\{a, b\}$ around $(p_1, z_2)$. First, **(S1)** $(2,2,2,1)$ cannot have all three $d_r = 2$ lines forced-symmetric, as all segments among those $6$ points would be saturated Type~P twins or Type~T diameters, leaving no partner for the $3$ slopes of $L_1 \to p_8$. Second, **(S2)** any two forced-symmetric pairs $\{a, b\}$ and $\{c, d\}$ form a $3$D parallelogram centered at $(p_1, z_2)$: opposite sides $ac \parallel bd$ and $ad \parallel bc$ must reverse in the same move and are already saturated Type~P $3$D twins, so they cannot match any $d_r = 1$ move. Enforcing (S1)+(S2) eliminates $(2,2,1,1,1)$ completely and leaves $122$ sequences for $(2,2,2,1)$ and $112$ for $(3,2,1,1)$.
+
+\subsection*{Step 7: Rational Hilbert Nullstellensatz certificates for all \texorpdfstring{$113$}{113} signatures}
+The $234$ surviving sequences deduplicate to $113$ direction-partition and forced-midpoint signatures. Normalizing $p_1 = (0,0)$ and reference points on the first two radial lines to $(1,0)$ and $(0,1)$, substituting forced midpoints $a + b = 0$, and assembling the polynomial collinearity/parallelism ideal $\{f_k = 0\} \subset \Q[\mathbf{x}]$, exact rational cofactor-tracked reduction produces an explicit identity
+\[
+  1 = \sum_k c_k(\mathbf{x})\, f_k(\mathbf{x}) \qquad \bigl(c_k \in \Q[\mathbf{x}]\bigr)
+\]
+for every one of the $113$ signatures (at most $10$ active generators and $11$ terms per cofactor), verified by direct polynomial expansion over $\Q$. Thus no realization exists even over $\C$, proving Theorem~\ref{thm:n10}. \qed
+
+\section{Computational Verification and Open Frontiers}
+\label{sec:verification}
+
+All combinatorial and algebraic steps (Steps~3, 5B--C, 6, and all $113$ expanded $\Q$-Nullstellensatz identities in Step~7, together with negative-control relaxation checks) are verified in $\approx 6\text{ s}$ using only the Python~3 standard library (\nolinkurl{fractions.Fraction}, zero external SMT/CAS dependencies in the trusted computing base):
+\begin{verbatim}
+python verifiers/verify_n10_impossibility.py
+python verifiers/verify_lae.py --selftest
+\end{verbatim}
+Companion code, certificates, and a catalogue of $19$ exhausted finite $3$D supports (plus a $30$-point near-miss with a single odd direction out of $146$) are archived at \url{https://github.com/Aargau/line-all-even-r3}. Two natural obstacles separate $N = 10$ from $N = 12$: $\binom{12}{2} = 66$ is even (permitting $T = 0$), and deficiency-$4$ projections ($n_S(\ell) = 8$) directly encounter~\cite[Problem~9.2]{KN26a} on planar height-rigidity.
+
+\section{AI Contributions and Workflow}
+\label{sec:ai-contributions}
+
+\begin{itemize}[leftmargin=*,nosep]
+  \item \textbf{Human direction and responsibility (Justin Bronder):} Selected~\cite[Problem~1]{KN26b}, directed the allowable-sequence and zero-solver Nullstellensatz verification strategy, reviewed the proof and certificates, and takes sole responsibility for all claims and any remaining errors.
+  \item \textbf{Proof construction and exact verification (Google Gemini Carbon and Anthropic Claude Opus~5.5):} Developed the $7$-step projection/allowable-sequence proof, extracted the $113$ stdlib-expanded $\Q$-Nullstellensatz certificates in \nolinkurl{verify_n10_impossibility.py}, and catalogued finite $3$D candidate supports.
+  \item \textbf{Independent blind adversarial auditing (OpenAI Astra~6.2 / \nolinkurl{gpt-6.2-astra} and Anthropic Claude Opus~5.5):} Audited frozen blind packets, independently built a clean-room $\Q$-Gr\"obner checker confirming all $113$ unit ideals, supplied the solver-free ordering proof of Step~5 Subcase~A, and identified the $2$D-antipodal capacity corollary in Step~2(c).
+\end{itemize}
+
+\begin{thebibliography}{9}
+
+\bibitem{KN26a}
+S.~Kalmanovich and G.~Nivasch,
+\emph{Line-all-even sets in the plane and in $\R^3$},
+preprint, \href{https://arxiv.org/abs/2610.38864}{arXiv:2610.38864v1} (October 2026).
+
+\bibitem{KN26b}
+S.~Kalmanovich and G.~Nivasch,
+\emph{Line-all-even sets in all dimensions},
+preprint, \href{https://arxiv.org/abs/2612.11566}{arXiv:2612.11566v1} (December 2026).
+
+\end{thebibliography}
+
+\end{document}
